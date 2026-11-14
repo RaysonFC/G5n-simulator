@@ -37,3 +37,16 @@ Patches salvam no localStorage.
 
 **Importante:** se não aparecerem os patches novos, limpe o localStorage do site  
 (DevTools → Application → Local Storage → Clear) e recarregue.
+
+## Patches pesados (021–026)
+
+| # | Nome | Inspiração | Uso |
+|---|------|-----------|-----|
+| 021 | **SLIPKNOT BASE** | Groove pesado, médios escavados, gate firme | Base de riff pesado |
+| 022 | **SLIPKNOT SOLO** | Solo com ganho alto e presença | Solo pesado |
+| 023 | **MAIDEN BASE** | Crunch Marshall com gallop nítido | Base de heavy metal clássico |
+| 024 | **MAIDEN SOLO** | Solo com delay de tempo e reverb de sala | Solo melódico de duas guitarras |
+| 025 | **SOAD BASE** | Riff percussivo com stack e gate | Base de riff rápido |
+| 026 | **SOAD SOLO** | Booster + Mesa com reverb de salão | Solo expressivo |
+
+São aproximações com os efeitos da G5n, não cópias dos equipamentos dos artistas. Ajuste pelo ouvido.

@@ -968,3 +968,43 @@ const CAT_COLORS = {
 const FX_COUNT = Object.fromEntries(
   Object.entries(FX_DB).map(([cat, arr]) => [cat, arr.length])
 );
+
+
+/* ══════════════════════════════════════════════════════════
+   OUTPUT — MASTER LEVEL / BOOST / TONE (regulagem padrão)
+   Valores de 0 a 100. Cada efeito recebe estes valores
+   ao ser criado; o usuário pode ajustar pelo painel.
+   ══════════════════════════════════════════════════════════ */
+const OUT_CAT_DEFAULTS = {
+  DYNAMICS:   {master:80, boost:0,  tone:50},
+  FILTER:     {master:75, boost:0,  tone:50},
+  DRIVE:      {master:70, boost:20, tone:55},
+  AMP:        {master:65, boost:30, tone:50},
+  CABINET:    {master:70, boost:0,  tone:50},
+  MODULATION: {master:75, boost:0,  tone:55},
+  SFX:        {master:70, boost:0,  tone:50},
+  DELAY:      {master:65, boost:0,  tone:50},
+  REVERB:     {master:60, boost:0,  tone:55},
+  PEDAL:      {master:75, boost:0,  tone:50},
+  RHYTHM:     {master:70, boost:0,  tone:50},
+  LOOPER:     {master:75, boost:0,  tone:50}
+};
+
+/* Ajustes por efeito (chave = "CATEGORIA/Nome") */
+const OUT_FX_OVERRIDES = {
+  'DRIVE/OctFuzz':    {master:60, boost:0,  tone:45}, // fuzz é alto e agudo: menos tom
+  'DRIVE/RC Boost':   {master:70, boost:50, tone:55}, // booster: empurra o ganho de saída
+  'DRIVE/SpotBoost':  {master:70, boost:50, tone:55},
+  'DRIVE/Aco.Sim':    {master:70, boost:10, tone:60}, // simulação de violão precisa de brilho
+  'REVERB/Hall':      {master:55, boost:0,  tone:55}, // reverb grande embola se estiver alto
+  'REVERB/HD Hall':   {master:55, boost:0,  tone:55},
+  'REVERB/FD Spring': {master:60, boost:0,  tone:60},
+  'DELAY/Hold DLY':   {master:60, boost:0,  tone:50},
+  'PEDAL/PDL Vol':    {master:80, boost:0,  tone:50}
+};
+
+function getOutDefault(cat, name) {
+  var base = OUT_CAT_DEFAULTS[cat] || {master:70, boost:0, tone:50};
+  var ov   = OUT_FX_OVERRIDES[cat + '/' + name] || {};
+  return Object.assign({}, base, ov);
+}

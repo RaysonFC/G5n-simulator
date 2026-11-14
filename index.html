@@ -40,12 +40,47 @@
     </div>
     <div class="units-row">
       <div class="units-grid" id="unitsGrid"></div>
+      <div class="side-col">
+      <div class="out-panel" id="outPanel">
+        <div class="out-title">OUTPUT · <span id="outFxName">—</span></div>
+        <div class="out-row">
+          <div class="rk" id="rk-master" title="Arraste para cima/baixo · roda do mouse · duplo clique = padrão"
+               onpointerdown="onOutDown(event,'master')" onpointermove="onOutMove(event)"
+               onpointerup="onOutUp()" onpointercancel="onOutUp()"
+               onwheel="onOutWheel(event,'master')" ondblclick="resetOutKey('master')">
+            <div class="rk-body"><div class="rk-rot"><div class="rk-ind"></div></div></div>
+            <div class="rk-label">Master Level</div>
+            <div class="rk-val" id="rkv-master">—</div>
+          </div>
+        </div>
+        <div class="out-group">
+          <div class="out-group-title">OUTPUT BOOSTER</div>
+          <div class="rk" id="rk-boost" title="Arraste para cima/baixo · roda do mouse · duplo clique = padrão"
+               onpointerdown="onOutDown(event,'boost')" onpointermove="onOutMove(event)"
+               onpointerup="onOutUp()" onpointercancel="onOutUp()"
+               onwheel="onOutWheel(event,'boost')" ondblclick="resetOutKey('boost')">
+            <div class="rk-body"><div class="rk-rot"><div class="rk-ind"></div></div></div>
+            <div class="rk-label">Boost</div>
+            <div class="rk-val" id="rkv-boost">—</div>
+          </div>
+          <div class="rk" id="rk-tone" title="Arraste para cima/baixo · roda do mouse · duplo clique = padrão"
+               onpointerdown="onOutDown(event,'tone')" onpointermove="onOutMove(event)"
+               onpointerup="onOutUp()" onpointercancel="onOutUp()"
+               onwheel="onOutWheel(event,'tone')" ondblclick="resetOutKey('tone')">
+            <div class="rk-body"><div class="rk-rot"><div class="rk-ind"></div></div></div>
+            <div class="rk-label">Tone</div>
+            <div class="rk-val" id="rkv-tone">—</div>
+          </div>
+        </div>
+        <button class="out-reset" id="outResetBtn" onclick="resetOutSelected()">↺ PADRÃO DO EFEITO</button>
+      </div>
       <div class="exp-pedal" title="Pedal de expressão">
         <div class="exp-pedal-body">
           <div class="exp-pedal-surface"></div>
           <div class="exp-pedal-label">PEDAL</div>
         </div>
         <div class="exp-pedal-base"></div>
+    </div>
       </div>
     </div>
     <div class="fs-row" id="fsRow"></div>

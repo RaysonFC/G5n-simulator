@@ -427,3 +427,76 @@ body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradi
   .unit-name { font-size: 11px; }
   .patch-item { width: 110px; }
 }
+
+
+/* ─── v4: faixa horizontal de parâmetros nos cards ─────────── */
+.unit-scroller {
+  display: flex; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  flex: 1; min-height: 0;
+  scrollbar-width: thin; scrollbar-color: var(--accent2) var(--panel2);
+}
+.unit-scroller::-webkit-scrollbar { height: 4px; }
+.unit-scroller::-webkit-scrollbar-track { background: var(--panel2); }
+.unit-scroller::-webkit-scrollbar-thumb { background: var(--accent2); border-radius: 2px; }
+.unit-card.on .unit-scroller { scrollbar-color: var(--accent) var(--panel2); }
+.unit-card.on .unit-scroller::-webkit-scrollbar-thumb { background: var(--accent); }
+
+.unit-page {
+  flex: 0 0 100%; min-width: 100%; box-sizing: border-box;
+  scroll-snap-align: start;
+  padding: 4px 10px 8px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+.unit-pager {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 10px; border-top: 1px solid #252a32;
+}
+.unit-pager-txt {
+  font-family: var(--mono); font-size: 8px; letter-spacing: 1px;
+  color: var(--muted); white-space: nowrap;
+}
+.unit-dots { display: flex; gap: 4px; flex-shrink: 0; }
+.unit-dot {
+  width: 12px; height: 6px; padding: 0; border: none; border-radius: 3px;
+  background: var(--knob-ring); cursor: pointer; transition: background .15s, width .15s;
+}
+.unit-dot:hover { background: var(--muted); }
+.unit-dot.on { background: var(--accent2); width: 18px; }
+.unit-card.on .unit-dot.on { background: var(--accent); }
+
+
+/* ─── v5: painel OUTPUT (Master Level / Boost / Tone) ─────── */
+.side-col{width:118px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.out-panel{background:linear-gradient(180deg,#1b1e24,#121419);border:1px solid #2c313a;border-radius:8px;padding:10px 8px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.out-title{font-family:var(--mono);font-size:8px;letter-spacing:1.5px;color:var(--muted);text-align:center;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.out-title span{color:var(--accent2)}
+.out-row{display:flex;justify-content:center}
+.out-group{border:1px solid #3a404c;border-radius:6px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.out-group-title{font-family:var(--mono);font-size:7px;letter-spacing:1.5px;color:var(--muted);text-align:center}
+.rk{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:ns-resize;user-select:none;-webkit-user-select:none;touch-action:none}
+.rk-body{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#49505c,#1b1f25 72%);border:2px solid #101216;box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1);position:relative}
+.rk-rot{position:absolute;inset:0;border-radius:50%}
+.rk-ind{position:absolute;left:50%;top:5px;width:3px;height:14px;margin-left:-1.5px;background:#f2f2f2;border-radius:2px;box-shadow:0 0 6px rgba(255,255,255,.35)}
+.rk-label{font-family:var(--mono);font-size:7px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.rk-val{font-family:var(--mono);font-size:10px;color:var(--accent2);min-height:12px}
+.rk.changed .rk-val{color:var(--accent)}
+.rk.changed .rk-body{box-shadow:0 0 10px rgba(255,107,0,.35),0 4px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+.rk:active .rk-body{filter:brightness(1.15)}
+.rk.disabled{opacity:.35;pointer-events:none}
+.out-reset{font-family:var(--mono);font-size:8px;letter-spacing:1px;padding:5px 4px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:3px;cursor:pointer;text-transform:uppercase}
+.out-reset:hover:not(:disabled){color:var(--accent2);border-color:var(--accent2)}
+.out-reset:disabled{opacity:.35;cursor:default}
+
+.unit-card.selected{outline:1px solid var(--accent2);outline-offset:2px;box-shadow:0 0 14px rgba(0,200,255,.22)}
+
+/* celular: painel OUTPUT vai para baixo dos cards */
+@media (max-width: 800px) {
+  .units-row{flex-direction:column}
+  .side-col{width:100%;flex-direction:row;align-items:flex-start;justify-content:center}
+  .out-panel{flex:1;max-width:340px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center}
+  .out-title{width:100%}
+  .out-group{flex-direction:row;gap:14px}
+  .out-group-title{writing-mode:vertical-rl;transform:rotate(180deg)}
+}
