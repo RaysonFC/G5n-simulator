@@ -20,7 +20,7 @@
   </header>
 
   <!-- Banco de patches em carrossel (acima da cadeia) -->
-  <nav style="padding:12px"><a href="live-guitar.html" style="color:#9cdb79">🎸 LIVE GUITAR — áudio experimental</a></nav>
+  <nav style="padding:12px"><button id="gst-open">🎸 TESTAR TIMBRE</button> <a href="live-guitar.html" style="color:#9cdb79">Live Guitar V1</a></nav>
   <section class="patch-bank">
     <div class="patch-bank-header">
       <div class="section-title">▌ BANCO DE PATCHES</div>
@@ -44,7 +44,7 @@
       <div class="side-col">
       <div class="out-panel" id="outPanel">
         <div class="out-title">SAÍDA GERAL · <span id="outFxName">—</span></div>
-        <p style="font-size:11px;padding:6px">Ajustes globais virtuais do patch. Ainda não conectados ao motor de áudio.</p>
+        <p style="font-size:11px;padding:6px">Ajustes globais virtuais do patch. Conectados ao Guitar Sound Test V2 (simulação).</p>
         <div class="out-row">
           <div class="rk" id="rk-master" title="Arraste para cima/baixo · roda do mouse · duplo clique = padrão"
                onpointerdown="onOutDown(event,'master')" onpointermove="onOutMove(event)"
@@ -116,5 +116,6 @@
   <script src="fx-database.js"></script>
   <script src="patches.js"></script>
   <script src="app.js"></script>
+  <script src="guitar-sound-test.js"></script>
 </body>
 </html>
