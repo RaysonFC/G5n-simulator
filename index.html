@@ -20,6 +20,7 @@
   </header>
 
   <!-- Banco de patches em carrossel (acima da cadeia) -->
+  <nav style="padding:12px"><a href="live-guitar.html" style="color:#9cdb79">🎸 LIVE GUITAR — áudio experimental</a></nav>
   <section class="patch-bank">
     <div class="patch-bank-header">
       <div class="section-title">▌ BANCO DE PATCHES</div>
@@ -42,7 +43,8 @@
       <div class="units-grid" id="unitsGrid"></div>
       <div class="side-col">
       <div class="out-panel" id="outPanel">
-        <div class="out-title">OUTPUT · <span id="outFxName">—</span></div>
+        <div class="out-title">SAÍDA GERAL · <span id="outFxName">—</span></div>
+        <p style="font-size:11px;padding:6px">Ajustes globais virtuais do patch. Ainda não conectados ao motor de áudio.</p>
         <div class="out-row">
           <div class="rk" id="rk-master" title="Arraste para cima/baixo · roda do mouse · duplo clique = padrão"
                onpointerdown="onOutDown(event,'master')" onpointermove="onOutMove(event)"
@@ -54,7 +56,7 @@
           </div>
         </div>
         <div class="out-group">
-          <div class="out-group-title">OUTPUT BOOSTER</div>
+          <div class="out-group-title">BOOSTER VIRTUAL</div>
           <div class="rk" id="rk-boost" title="Arraste para cima/baixo · roda do mouse · duplo clique = padrão"
                onpointerdown="onOutDown(event,'boost')" onpointermove="onOutMove(event)"
                onpointerup="onOutUp()" onpointercancel="onOutUp()"
@@ -72,7 +74,7 @@
             <div class="rk-val" id="rkv-tone">—</div>
           </div>
         </div>
-        <button class="out-reset" id="outResetBtn" onclick="resetOutSelected()">↺ PADRÃO DO EFEITO</button>
+        <button class="out-reset" id="outResetBtn" onclick="resetOutSelected()">↺ PADRÃO DO PATCH</button>
       </div>
       <div class="exp-pedal" title="Pedal de expressão">
         <div class="exp-pedal-body">

@@ -500,3 +500,16 @@ body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradi
   .out-group{flex-direction:row;gap:14px}
   .out-group-title{writing-mode:vertical-rl;transform:rotate(180deg)}
 }
+
+/* Desktop: all parameter groups visible; mobile keeps swipe pagination. */
+@media (min-width: 1101px) {
+  .units-grid { grid-template-columns: repeat(4,minmax(0,1fr)); align-content:start; }
+  .unit-card { min-height: 0; }
+  .unit-card.empty { min-height: 180px; }
+  .unit-scroller { flex:1 0 auto; flex-direction:column; overflow:visible; scroll-snap-type:none; }
+  .unit-page { flex:0 0 auto; width:100%; min-width:0; padding:6px 10px 8px; gap:9px; }
+  .unit-page + .unit-page { border-top:1px solid #353039; }
+  .unit-dots { display:none; }
+  .knob-track { height:6px; }
+  .unit-actions { margin-top:4px; }
+}
