@@ -67,3 +67,6 @@ Referência: [Zoom Effect Types and Parameters, p. 5](https://www.zoom.co.jp/sit
 - Em um perfil de navegador descartável, excluir todos os patches e recarregar: deve abrir um editor vazio, sem erro.
 
 A revisão integral do catálogo e os testes com hardware ainda estão pendentes.
+
+### Saída geral do patch
+Master, Boost e Tone são salvos em `patch.out`, independentes dos efeitos. Patches antigos sem esse campo iniciam em 70/0/50; valores legados por efeito são preservados, mas ignorados. O botão SALVAR PATCH persiste os ajustes. Ainda não há integração com o motor Live Guitar.
