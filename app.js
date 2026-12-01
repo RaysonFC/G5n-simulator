@@ -146,7 +146,7 @@ function syncUnitPager(el){
   var total=parseInt(el.dataset.total,10)||0;
   var pg=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));
   var t=card.querySelector('.unit-pager-txt');
-  if(t) t.textContent=pagerText(pg,total);
+  if(t) t.textContent=window.matchMedia('(min-width: 1101px)').matches ? 'PARAMS '+total+' DE '+total : pagerText(pg,total);
   card.querySelectorAll('.unit-dot').forEach(function(d,k){ d.classList.toggle('on',k===pg); });
 }
 
@@ -268,3 +268,5 @@ function resetOutSelected(){
   renderOutPanel();
   showToast('PADRÃO RESTAURADO','var(--accent2)');
 }
+
+window.matchMedia('(min-width: 1101px)').addEventListener('change',function(){document.querySelectorAll('.unit-scroller').forEach(function(s){syncUnitPager(s);});});
