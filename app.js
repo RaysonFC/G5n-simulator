@@ -1,4 +1,7 @@
 var selIdx=-1;
+var PATCH_OUT_DEFAULT={master:70,boost:0,tone:50};
+var patchOut=Object.assign({},PATCH_OUT_DEFAULT);
+function normalizePatchOut(o){var result=Object.assign({},PATCH_OUT_DEFAULT);Object.keys(result).forEach(function(k){if(o&&typeof o[k]==='number'&&Number.isFinite(o[k]))result[k]=Math.max(0,Math.min(100,Math.round(o[k])));});return result;}
 const MAX_SLOTS=9,UNITS_PER_PAGE=4,STORAGE_KEY='g5n-patch-lab-v2';
 let chain=[],patches=[],currentPatchId=1,editingSlotIdx=null,filterCat='ALL',searchQuery='',unitPage=0;
 function deepClone(o){return JSON.parse(JSON.stringify(o))}
@@ -41,14 +44,14 @@ function seedNewDefaults(s){
 }
 function loadPatch(id){
   var p=patches.find(function(x){return x.id===id}); if(!p) return;
-  currentPatchId=id;
+  currentPatchId=id; outDrag=null; patchOut=normalizePatchOut(p.out);
   document.getElementById('currentPatchNum').textContent=String(id).padStart(3,'0');
   document.getElementById('patchNameInput').value=p.name;
   chain=p.chain.map(function(fx,i){
     var cat=p.cats[i]||'DRIVE';
     var o=Object.assign({},deepClone(fx),{on:fx.on!==false,cat:cat});
     if(o.name==='ParaEQ'){var legacy=o.params.some(function(p){return p.n==='FREQ'&&p.max===100});if(legacy){o.params=o.params.map(function(p){if(p.n==='FREQ')return {n:'FREQ',v:1000,min:20,max:20000};if(p.n==='Q')return {n:'Q',v:1,min:0.5,max:16,step:0.5};return p;});}}
-    if(!o.out) o.out=getOutDefault(cat,o.name);   // patches antigos ganham o padrão
+    // Legacy per-effect output values are retained but no longer used.
     return o;
   });
   unitPage=0; selIdx=0;
@@ -179,7 +182,7 @@ function setCat(c){filterCat=c;renderModalCats();renderFxGrid()}
 function renderFxGrid(){var el=document.getElementById('fxGrid'),cats=filterCat==='ALL'?Object.keys(FX_DB):[filterCat],entries=[];cats.forEach(function(cat){FX_DB[cat].forEach(function(fx){entries.push(Object.assign({},fx,{cat:cat}))})});if(searchQuery)entries=entries.filter(function(fx){return fx.name.toLowerCase().indexOf(searchQuery)!==-1||(fx.desc&&fx.desc.toLowerCase().indexOf(searchQuery)!==-1)});if(!entries.length){el.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-family:var(--mono)">NENHUM EFEITO ENCONTRADO</div>';return}el.innerHTML=entries.map(function(fx){var sn=fx.name.replace(/'/g,"\\'"),pn=fx.params.slice(0,4).map(function(p){return p.n}).join(', '),fl='';if(fx.params.some(function(p){return p.pedal}))fl+='<span class="param-flag pedal">P</span>';if(fx.params.some(function(p){return p.tempo}))fl+='<span class="param-flag tempo">♩</span>';return '<div class="fx-option" onclick="selectFx(\''+fx.cat+'\',\''+sn+'\')"><div class="fx-option-header"><span class="unit-cat cat-'+(CAT_COLORS[fx.cat]||'drive')+'">'+fx.cat+'</span>'+fl+'</div><div class="fx-option-name">'+fx.name+'</div><div class="fx-option-desc">'+fx.desc+'</div><div class="fx-option-params">'+pn+'</div></div>'}).join('')}
 function selectFx(cat,name){
   var base=FX_DB[cat].find(function(f){return f.name===name}); if(!base) return;
-  var fx=Object.assign({},deepClone(base),{on:true,cat:cat,out:getOutDefault(cat,name)});
+  var fx=Object.assign({},deepClone(base),{on:true,cat:cat});
   if(editingSlotIdx!==null){
     chain[editingSlotIdx]=fx; selIdx=editingSlotIdx;
     showToast('SLOT '+(editingSlotIdx+1)+' ATUALIZADO');
@@ -190,9 +193,9 @@ function selectFx(cat,name){
   }
   closeModal(); renderAll();
 }
-function savePatch(){var name=(document.getElementById('patchNameInput').value.trim()||'PATCH').toUpperCase().slice(0,16),ex=patches.find(function(x){return x.id===currentPatchId}),data={id:currentPatchId,name:name,chain:chain.map(function(fx){var c=deepClone(fx);delete c.cat;return c}),cats:chain.map(function(fx){return fx.cat})};if(ex)Object.assign(ex,data);else patches.push(data);if(saveToStorage()){renderPatchList();showToast('✓ PATCH SALVO')}}
-function deleteCurrentPatch(){if(!confirm('Excluir este patch?'))return;patches=patches.filter(function(x){return x.id!==currentPatchId});if(patches.length)loadPatch(patches[0].id);else{chain=[];currentPatchId=1;document.getElementById('currentPatchNum').textContent='001';document.getElementById('patchNameInput').value='';unitPage=0;renderAll()}saveToStorage();showToast('PATCH EXCLUÍDO','var(--red)')}
-function newPatch(){var maxId=patches.reduce(function(m,p){return Math.max(m,p.id)},0);currentPatchId=maxId+1;document.getElementById('currentPatchNum').textContent=String(currentPatchId).padStart(3,'0');document.getElementById('patchNameInput').value='';chain=[];unitPage=0;renderAll()}
+function savePatch(){var name=(document.getElementById('patchNameInput').value.trim()||'PATCH').toUpperCase().slice(0,16),ex=patches.find(function(x){return x.id===currentPatchId}),data={id:currentPatchId,name:name,out:deepClone(patchOut),chain:chain.map(function(fx){var c=deepClone(fx);delete c.cat;return c}),cats:chain.map(function(fx){return fx.cat})};if(ex)Object.assign(ex,data);else patches.push(data);if(saveToStorage()){renderPatchList();showToast('✓ PATCH SALVO')}}
+function deleteCurrentPatch(){if(!confirm('Excluir este patch?'))return;patches=patches.filter(function(x){return x.id!==currentPatchId});if(patches.length)loadPatch(patches[0].id);else{chain=[];outDrag=null;patchOut=normalizePatchOut();currentPatchId=1;document.getElementById('currentPatchNum').textContent='001';document.getElementById('patchNameInput').value='';unitPage=0;renderAll()}saveToStorage();showToast('PATCH EXCLUÍDO','var(--red)')}
+function newPatch(){outDrag=null;patchOut=normalizePatchOut();var maxId=patches.reduce(function(m,p){return Math.max(m,p.id)},0);currentPatchId=maxId+1;document.getElementById('currentPatchNum').textContent=String(currentPatchId).padStart(3,'0');document.getElementById('patchNameInput').value='';chain=[];unitPage=0;renderAll()}
 function escapeHtml(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function renderPatchList(){var el=document.getElementById('patchList'),html=patches.map(function(p){var a=p.id===currentPatchId?' active':'';return '<div class="patch-item'+a+'" onclick="loadPatch('+p.id+')"><div class="patch-num-small">'+String(p.id).padStart(3,'0')+'</div><div class="patch-item-info"><div class="patch-item-name">'+escapeHtml(p.name)+'</div><div class="patch-item-fx">'+(p.cats||[]).slice(0,3).join(' · ')+'</div></div></div>'}).join('');html+='<div class="patch-item new-patch" onclick="newPatch()"><div class="patch-num-small">+</div><div class="patch-item-info"><div class="patch-item-name">NOVO PATCH</div></div></div>';el.innerHTML=html}
 document.addEventListener('DOMContentLoaded',function(){document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal()});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});init()});
@@ -200,13 +203,8 @@ document.addEventListener('DOMContentLoaded',function(){document.getElementById(
 
 /* ════════════════════════════════════════════════
    PAINEL OUTPUT — MASTER LEVEL / BOOST / TONE
-   Afeta o efeito selecionado (clique no card).
+   Configuração global do patch, independente do efeito selecionado.
    ════════════════════════════════════════════════ */
-
-function ensureOut(fx){
-  if(!fx.out) fx.out=getOutDefault(fx.cat,fx.name);
-  return fx.out;
-}
 
 function selectUnit(i){
   if(i<0||i>=chain.length) return;
@@ -218,55 +216,30 @@ function selectUnit(i){
 }
 
 function renderOutPanel(){
-  var fx=(selIdx>=0&&chain[selIdx])?chain[selIdx]:null;
-  document.getElementById('outFxName').textContent=fx?fx.name:'—';
-  var def=fx?getOutDefault(fx.cat,fx.name):null;
-  var out=fx?ensureOut(fx):null;
-  ['master','boost','tone'].forEach(function(k){
-    var el=document.getElementById('rk-'+k);
-    if(!el) return;
-    var v=fx?out[k]:50;
-    el.classList.toggle('disabled',!fx);
-    el.classList.toggle('changed',!!fx&&v!==def[k]);
-    el.querySelector('.rk-rot').style.transform='rotate('+(-135+v*2.7)+'deg)';
-    document.getElementById('rkv-'+k).textContent=fx?v:'—';
-  });
-  document.getElementById('outResetBtn').disabled=!fx;
+ document.getElementById('outFxName').textContent='PATCH';
+ ['master','boost','tone'].forEach(function(k){
+  var el=document.getElementById('rk-'+k);if(!el)return;
+  var v=patchOut[k];el.classList.remove('disabled');
+  el.classList.toggle('changed',v!==PATCH_OUT_DEFAULT[k]);
+  el.querySelector('.rk-rot').style.transform='rotate('+(-135+v*2.7)+'deg)';
+  document.getElementById('rkv-'+k).textContent=v;
+ });
+ document.getElementById('outResetBtn').disabled=false;
 }
-
 var outDrag=null;
 function onOutDown(e,key){
-  if(selIdx<0||!chain[selIdx]) return;
-  outDrag={key:key,y:e.clientY,v:ensureOut(chain[selIdx])[key]};
-  try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){}
-  e.preventDefault();
+ outDrag={key:key,y:e.clientY,v:patchOut[key]};
+ try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}
+ e.preventDefault();
 }
 function onOutMove(e){
-  if(!outDrag||selIdx<0) return;
-  var nv=Math.round(Math.max(0,Math.min(100,outDrag.v+(outDrag.y-e.clientY)*0.6)));
-  ensureOut(chain[selIdx])[outDrag.key]=nv;
-  renderOutPanel();
+ if(!outDrag)return;
+ patchOut[outDrag.key]=Math.round(Math.max(0,Math.min(100,outDrag.v+(outDrag.y-e.clientY)*0.6)));
+ renderOutPanel();
 }
-function onOutUp(){ outDrag=null; }
-function onOutWheel(e,key){
-  if(selIdx<0||!chain[selIdx]) return;
-  e.preventDefault();
-  var out=ensureOut(chain[selIdx]);
-  out[key]=Math.max(0,Math.min(100,out[key]+(e.deltaY<0?1:-1)*2));
-  renderOutPanel();
-}
-function resetOutKey(key){
-  if(selIdx<0||!chain[selIdx]) return;
-  var fx=chain[selIdx];
-  ensureOut(fx)[key]=getOutDefault(fx.cat,fx.name)[key];
-  renderOutPanel();
-}
-function resetOutSelected(){
-  if(selIdx<0||!chain[selIdx]) return;
-  var fx=chain[selIdx];
-  fx.out=getOutDefault(fx.cat,fx.name);
-  renderOutPanel();
-  showToast('PADRÃO RESTAURADO','var(--accent2)');
-}
+function onOutUp(){outDrag=null;}
+function onOutWheel(e,key){e.preventDefault();patchOut[key]=Math.max(0,Math.min(100,patchOut[key]+(e.deltaY<0?2:-2)));renderOutPanel();}
+function resetOutKey(key){patchOut[key]=PATCH_OUT_DEFAULT[key];renderOutPanel();}
+function resetOutSelected(){patchOut=normalizePatchOut();renderOutPanel();showToast('PADRÃO DO PATCH RESTAURADO','var(--accent2)');}
 
 window.matchMedia('(min-width: 1101px)').addEventListener('change',function(){document.querySelectorAll('.unit-scroller').forEach(function(s){syncUnitPager(s);});});
