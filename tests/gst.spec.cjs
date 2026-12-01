@@ -1,0 +1,31 @@
+const {test,expect}=require('@playwright/test');
+test('popup, fretboard and V1 fallback',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:8765/index.html');
+ await page.locator('#gst-open').click();
+ await expect(page.locator('#gst')).toBeVisible();
+ await expect(page.locator('#gst-neck button')).toHaveCount(78);
+ await page.locator('#gst-min').click();
+ await expect(page.locator('#gst-body')).toBeHidden();
+ await page.locator('#gst-min').click();
+ await page.locator('#gst-neck button').first().click();
+ await expect(page.locator('#gst-status')).toHaveText('Nota individual');
+ await page.locator('#gst-stop').click();
+ await expect(page.locator('#gst-status')).toContainText('Parado');
+ await page.locator('#gst-close').click();
+ await expect(page.locator('#gst')).toBeHidden();
+ expect(errors).toEqual([]);
+ const response=await page.goto('http://127.0.0.1:8765/live-guitar.html');
+ expect(response.ok()).toBeTruthy();
+});
+test('synthetic playback starts and stops',async({page})=>{
+ await page.goto('http://127.0.0.1:8765/index.html');
+ await page.locator('#gst-open').click();
+ await page.locator('#gst-play').click();
+ await expect(page.locator('#gst-status')).toHaveText('Reproduzindo patch atual');
+ await page.locator('#gst-dry').check();
+ await page.waitForTimeout(300);
+ await expect(page.locator('#gst-status')).toHaveText('Reproduzindo patch atual');
+ await page.locator('#gst-stop').click();
+ await expect(page.locator('#gst-status')).toContainText('Parado');
+});
