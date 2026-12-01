@@ -4,17 +4,18 @@ let chain=[],patches=[],currentPatchId=1,editingSlotIdx=null,filterCat='ALL',sea
 function deepClone(o){return JSON.parse(JSON.stringify(o))}
 function showToast(msg,color){color=color||'var(--green)';let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.style.borderColor=color;t.style.color=color;t.style.boxShadow='0 0 20px '+color+'44';t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(function(){t.classList.remove('show')},2000)}
 var seededIds=[];   // ids dos patches padrão já oferecidos a este navegador
-function saveToStorage(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({patches:patches,currentPatchId:currentPatchId,seeded:seededIds}))}catch(e){}}
+function saveToStorage(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({patches:patches,currentPatchId:currentPatchId,seeded:seededIds}))}catch(e){showToast('NÃO FOI POSSÍVEL SALVAR NO NAVEGADOR','var(--red)');return false}return true}
 function loadFromStorage(){try{var r=localStorage.getItem(STORAGE_KEY);return r?JSON.parse(r):null}catch(e){return null}}
 function init(){
   var s=loadFromStorage();
-  if(s&&s.patches&&s.patches.length){
+  if(s&&Array.isArray(s.patches)){
     patches=s.patches;
-    currentPatchId=s.currentPatchId||patches[0].id;
+    currentPatchId=s.currentPatchId||(patches[0]&&patches[0].id)||1;
   } else {
     patches=[];
   }
   seedNewDefaults(s);
+  if(!patches.length){newPatch();return;}
   if(!patches.some(function(p){return p.id===currentPatchId})) currentPatchId=patches[0].id;
   loadPatch(currentPatchId);
 }
@@ -45,7 +46,7 @@ function loadPatch(id){
   document.getElementById('patchNameInput').value=p.name;
   chain=p.chain.map(function(fx,i){
     var cat=p.cats[i]||'DRIVE';
-    var o=Object.assign({},deepClone(fx),{on:true,cat:cat});
+    var o=Object.assign({},deepClone(fx),{on:fx.on!==false,cat:cat});
     if(!o.out) o.out=getOutDefault(cat,o.name);   // patches antigos ganham o padrão
     return o;
   });
@@ -61,7 +62,7 @@ function renderAll(){
 function updateSlotCount(){var el=document.getElementById('slotCount');el.textContent=chain.length+'/'+MAX_SLOTS;el.style.color=chain.length>=MAX_SLOTS?'var(--red)':chain.length>=7?'var(--yellow)':'var(--accent2)'}
 function renderOverview(){var el=document.getElementById('overviewChain'),html='';html+='<div class="ov-node io">GUITAR</div><span class="ov-arrow">→</span>';chain.forEach(function(fx,i){var ps=unitPage*UNITS_PER_PAGE,pe=ps+UNITS_PER_PAGE,act=i>=ps&&i<pe;html+='<div class="ov-node'+(act?' active':'')+(fx.on?'':' off')+'" onclick="focusUnit('+i+')">'+fx.name+'</div>';if(i<chain.length-1)html+='<span class="ov-arrow">→</span>'});if(chain.length)html+='<span class="ov-arrow">→</span>';html+='<div class="ov-node io out">AMP</div>';if(chain.length<MAX_SLOTS)html+='<button class="ov-add" onclick="addSlot()">+</button>';el.innerHTML=html;var tp=Math.max(1,Math.ceil(chain.length/UNITS_PER_PAGE));document.getElementById('unitPageLabel').textContent=(unitPage+1)+'/'+tp;document.getElementById('unitPagePrev').disabled=unitPage<=0;document.getElementById('unitPageNext').disabled=unitPage>=tp-1}
 function shiftUnitPage(d){var tp=Math.max(1,Math.ceil(chain.length/UNITS_PER_PAGE));unitPage=Math.max(0,Math.min(tp-1,unitPage+d));renderOverview();renderUnits();renderFootswitches()}
-function focusUnit(i){unitPage=Math.floor(i/UNITS_PER_PAGE);renderOverview();renderUnits();renderFootswitches()}
+function focusUnit(i){if(!chain[i])return;selIdx=i;unitPage=Math.floor(i/UNITS_PER_PAGE);renderAll()}
 function renderUnits(){
   var el=document.getElementById('unitsGrid'),start=unitPage*UNITS_PER_PAGE,html='',saved={};
   // guarda a posição da rolagem horizontal de cada card antes de redesenhar
@@ -167,7 +168,7 @@ function stopDrag(){dragging=null;document.removeEventListener('mousemove',onDra
 function toggleFx(i,e){if(e)e.stopPropagation();if(i<0||i>=chain.length)return;chain[i].on=!chain[i].on;renderAll()}
 function addSlot(){if(chain.length>=MAX_SLOTS){showToast('MÁXIMO DE '+MAX_SLOTS+' EFEITOS','var(--red)');return}editingSlotIdx=null;openModal()}
 function removeSlot(i){chain.splice(i,1);var tp=Math.max(1,Math.ceil(chain.length/UNITS_PER_PAGE));if(unitPage>=tp)unitPage=Math.max(0,tp-1);renderAll()}
-function clearChain(){if(!chain.length)return;chain=[];unitPage=0;renderAll();showToast('CADEIA LIMPA')}
+function clearChain(){if(!chain.length||!confirm('Limpar a cadeia atual?'))return;chain=[];unitPage=0;renderAll();showToast('CADEIA LIMPA')}
 function openPickerForSlot(i){editingSlotIdx=i;openModal()}
 function openModal(){filterCat='ALL';searchQuery='';var s=document.getElementById('fxSearch');if(s)s.value='';document.getElementById('modalOverlay').classList.remove('hidden');setTimeout(function(){if(s)s.focus()},50);renderModalCats();renderFxGrid()}
 function closeModal(){document.getElementById('modalOverlay').classList.add('hidden');editingSlotIdx=null;searchQuery=''}
@@ -188,10 +189,11 @@ function selectFx(cat,name){
   }
   closeModal(); renderAll();
 }
-function savePatch(){var name=(document.getElementById('patchNameInput').value.trim()||'PATCH').toUpperCase().slice(0,16),ex=patches.find(function(x){return x.id===currentPatchId}),data={id:currentPatchId,name:name,chain:chain.map(function(fx){var c=deepClone(fx);delete c.on;delete c.cat;return c}),cats:chain.map(function(fx){return fx.cat})};if(ex)Object.assign(ex,data);else patches.push(data);saveToStorage();renderPatchList();showToast('✓ PATCH SALVO')}
-function deleteCurrentPatch(){patches=patches.filter(function(x){return x.id!==currentPatchId});if(patches.length)loadPatch(patches[0].id);else{chain=[];currentPatchId=1;document.getElementById('currentPatchNum').textContent='001';document.getElementById('patchNameInput').value='';unitPage=0;renderAll()}saveToStorage();showToast('PATCH EXCLUÍDO','var(--red)')}
+function savePatch(){var name=(document.getElementById('patchNameInput').value.trim()||'PATCH').toUpperCase().slice(0,16),ex=patches.find(function(x){return x.id===currentPatchId}),data={id:currentPatchId,name:name,chain:chain.map(function(fx){var c=deepClone(fx);delete c.cat;return c}),cats:chain.map(function(fx){return fx.cat})};if(ex)Object.assign(ex,data);else patches.push(data);if(saveToStorage()){renderPatchList();showToast('✓ PATCH SALVO')}}
+function deleteCurrentPatch(){if(!confirm('Excluir este patch?'))return;patches=patches.filter(function(x){return x.id!==currentPatchId});if(patches.length)loadPatch(patches[0].id);else{chain=[];currentPatchId=1;document.getElementById('currentPatchNum').textContent='001';document.getElementById('patchNameInput').value='';unitPage=0;renderAll()}saveToStorage();showToast('PATCH EXCLUÍDO','var(--red)')}
 function newPatch(){var maxId=patches.reduce(function(m,p){return Math.max(m,p.id)},0);currentPatchId=maxId+1;document.getElementById('currentPatchNum').textContent=String(currentPatchId).padStart(3,'0');document.getElementById('patchNameInput').value='';chain=[];unitPage=0;renderAll()}
-function renderPatchList(){var el=document.getElementById('patchList'),html=patches.map(function(p){var a=p.id===currentPatchId?' active':'';return '<div class="patch-item'+a+'" onclick="loadPatch('+p.id+')"><div class="patch-num-small">'+String(p.id).padStart(3,'0')+'</div><div class="patch-item-info"><div class="patch-item-name">'+p.name+'</div><div class="patch-item-fx">'+(p.cats||[]).slice(0,3).join(' · ')+'</div></div></div>'}).join('');html+='<div class="patch-item new-patch" onclick="newPatch()"><div class="patch-num-small">+</div><div class="patch-item-info"><div class="patch-item-name">NOVO PATCH</div></div></div>';el.innerHTML=html}
+function escapeHtml(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function renderPatchList(){var el=document.getElementById('patchList'),html=patches.map(function(p){var a=p.id===currentPatchId?' active':'';return '<div class="patch-item'+a+'" onclick="loadPatch('+p.id+')"><div class="patch-num-small">'+String(p.id).padStart(3,'0')+'</div><div class="patch-item-info"><div class="patch-item-name">'+escapeHtml(p.name)+'</div><div class="patch-item-fx">'+(p.cats||[]).slice(0,3).join(' · ')+'</div></div></div>'}).join('');html+='<div class="patch-item new-patch" onclick="newPatch()"><div class="patch-num-small">+</div><div class="patch-item-info"><div class="patch-item-name">NOVO PATCH</div></div></div>';el.innerHTML=html}
 document.addEventListener('DOMContentLoaded',function(){document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal()});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});init()});
 
 
