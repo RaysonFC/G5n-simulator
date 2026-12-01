@@ -47,6 +47,7 @@ function loadPatch(id){
   chain=p.chain.map(function(fx,i){
     var cat=p.cats[i]||'DRIVE';
     var o=Object.assign({},deepClone(fx),{on:fx.on!==false,cat:cat});
+    if(o.name==='ParaEQ'){var legacy=o.params.some(function(p){return p.n==='FREQ'&&p.max===100});if(legacy){o.params=o.params.map(function(p){if(p.n==='FREQ')return {n:'FREQ',v:1000,min:20,max:20000};if(p.n==='Q')return {n:'Q',v:1,min:0.5,max:16,step:0.5};return p;});}}
     if(!o.out) o.out=getOutDefault(cat,o.name);   // patches antigos ganham o padrão
     return o;
   });
@@ -163,7 +164,7 @@ function startDrag(e,idx,pidx){dragging={idx:idx,pidx:pidx,startX:e.clientX,star
 function startDragTouch(e,idx,pidx){var t=e.touches[0];dragging={idx:idx,pidx:pidx,startX:t.clientX,startV:chain[idx].params[pidx].v};e.preventDefault();document.addEventListener('touchmove',onDragTouch,{passive:false});document.addEventListener('touchend',stopDrag)}
 function onDrag(e){if(dragging)updateDrag(e.clientX)}
 function onDragTouch(e){if(!dragging)return;e.preventDefault();updateDrag(e.touches[0].clientX)}
-function updateDrag(x){var idx=dragging.idx,pidx=dragging.pidx,p=chain[idx].params[pidx],min=p.min!==undefined?p.min:0,range=p.max-min,delta=(x-dragging.startX)*(range/120),nv=Math.round(Math.max(min,Math.min(p.max,dragging.startV+delta)));p.v=nv;var pct=Math.round(((nv-min)/range)*100),f=document.getElementById('kf-'+idx+'-'+pidx),v=document.getElementById('kv-'+idx+'-'+pidx);if(f)f.style.width=pct+'%';if(v)v.textContent=nv}
+function updateDrag(x){var idx=dragging.idx,pidx=dragging.pidx,p=chain[idx].params[pidx],min=p.min!==undefined?p.min:0,range=p.max-min,delta=(x-dragging.startX)*(range/120),step=p.step||1,nv=Math.max(min,Math.min(p.max,min+Math.round((dragging.startV+delta-min)/step)*step));p.v=nv;var pct=Math.round(((nv-min)/range)*100),f=document.getElementById('kf-'+idx+'-'+pidx),v=document.getElementById('kv-'+idx+'-'+pidx);if(f)f.style.width=pct+'%';if(v)v.textContent=nv}
 function stopDrag(){dragging=null;document.removeEventListener('mousemove',onDrag);document.removeEventListener('mouseup',stopDrag);document.removeEventListener('touchmove',onDragTouch);document.removeEventListener('touchend',stopDrag)}
 function toggleFx(i,e){if(e)e.stopPropagation();if(i<0||i>=chain.length)return;chain[i].on=!chain[i].on;renderAll()}
 function addSlot(){if(chain.length>=MAX_SLOTS){showToast('MÁXIMO DE '+MAX_SLOTS+' EFEITOS','var(--red)');return}editingSlotIdx=null;openModal()}
