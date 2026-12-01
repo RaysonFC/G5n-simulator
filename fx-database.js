@@ -166,8 +166,8 @@ const FX_DB = {
       name: 'ParaEQ',
       desc: 'Equalizador paramétrico de 1 banda',
       params: [
-        { n: 'FREQ', v: 50, max: 100 },
-        { n: 'Q',    v: 50, max: 100 },
+        { n: 'FREQ', v: 1000, min: 20, max: 20000 },
+        { n: 'Q',    v: 1, min: 0.5, max: 16, step: 0.5 },
         { n: 'Gain', v: 0,  min: -12, max: 12 },
         { n: 'VOL',  v: 80, max: 100 },
       ]
