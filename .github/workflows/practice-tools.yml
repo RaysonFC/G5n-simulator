@@ -10,3 +10,11 @@ jobs:
           node-version: '22'
       - run: node --check practice-tools.js
       - run: node --test tests/practice-tools.test.cjs
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 &
+          server=$!
+          trap 'kill $server' EXIT
+          for i in $(seq 1 20); do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
+          node tests/practice-browser.cjs
