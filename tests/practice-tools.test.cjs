@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict');const {pitch,note}=require('../practice-tools.js');
+test('six standard strings at two sample rates',()=>{for(const rate of [44100,48000])for(const [hz,name] of [[82.4069,'E2'],[110,'A2'],[146.832,'D3'],[195.998,'G3'],[246.942,'B3'],[329.628,'E4']]){const x=Float32Array.from({length:4096},(_,i)=>.3*Math.sin(2*Math.PI*hz*i/rate)+.12*Math.sin(4*Math.PI*hz*i/rate));const n=note(pitch(x,rate));assert.equal(n.name,name);assert.ok(Math.abs(n.cents)<=3);}});
+test('silence and invalid pitch',()=>{assert.equal(pitch(new Float32Array(4096),48000),null);assert.equal(note(null),null);assert.equal(note(440).name,'A4');});
