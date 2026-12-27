@@ -280,3 +280,40 @@ DEFAULT_PATCHES.push(
 {"id":27,"name":"PSYCHOSOCIAL B","cats":["PEDAL","DYNAMICS","DRIVE","AMP","CABINET"],"chain":[{"name":"PDL Vol","on":true,"params":[{"n":"VOL","v":100,"max":100,"pedal":true},{"n":"Min","v":0,"max":100},{"n":"Max","v":100,"max":100},{"n":"Curve","v":0,"max":1,"options":["A","B"]}]},{"name":"ZNR","on":true,"params":[{"n":"DETCT","v":1,"max":1,"options":["GTRIN","EFXIN"]},{"n":"Depth","v":80,"max":100},{"n":"THRSH","v":40,"max":100},{"n":"Decay","v":37,"max":100}]},{"name":"TS Drive","on":true,"params":[{"n":"Gain","v":15,"max":100},{"n":"Boost","v":0,"max":1,"options":["OFF","ON"]},{"n":"Tone","v":41,"max":100},{"n":"VOL","v":80,"max":100}]},{"name":"BG MK3","on":true,"params":[{"n":"Bass","v":49,"max":100},{"n":"MID","v":55,"max":100},{"n":"Treble","v":42,"max":100},{"n":"PRSNC","v":50,"max":100},{"n":"Gain1","v":65,"max":100},{"n":"Gain2","v":80,"max":100},{"n":"VOL","v":65,"max":100},{"n":"SOLO","v":5,"max":9,"min":1}]},{"name":"BGN4x12","on":true,"params":[{"n":"MIC","v":1,"max":1,"options":["OFF","ON"]},{"n":"D57:D421","v":100,"max":100},{"n":"Hi","v":45,"max":100},{"n":"Lo","v":50,"max":100}]}],"out":{"master":60,"boost":0,"tone":50}},
 {"id":28,"name":"PSYCHOSOCIAL S","cats":["PEDAL","DYNAMICS","DRIVE","AMP","CABINET","DELAY","REVERB"],"chain":[{"name":"PDL Vol","on":true,"params":[{"n":"VOL","v":100,"max":100,"pedal":true},{"n":"Min","v":0,"max":100},{"n":"Max","v":100,"max":100},{"n":"Curve","v":0,"max":1,"options":["A","B"]}]},{"name":"ZNR","on":true,"params":[{"n":"DETCT","v":1,"max":1,"options":["GTRIN","EFXIN"]},{"n":"Depth","v":80,"max":100},{"n":"THRSH","v":30,"max":100},{"n":"Decay","v":37,"max":100}]},{"name":"TS Drive","on":true,"params":[{"n":"Gain","v":22,"max":100},{"n":"Boost","v":0,"max":1,"options":["OFF","ON"]},{"n":"Tone","v":41,"max":100},{"n":"VOL","v":80,"max":100}]},{"name":"BG MK3","on":true,"params":[{"n":"Bass","v":49,"max":100},{"n":"MID","v":65,"max":100},{"n":"Treble","v":42,"max":100},{"n":"PRSNC","v":50,"max":100},{"n":"Gain1","v":65,"max":100},{"n":"Gain2","v":80,"max":100},{"n":"VOL","v":72,"max":100},{"n":"SOLO","v":5,"max":9,"min":1}]},{"name":"BGN4x12","on":true,"params":[{"n":"MIC","v":1,"max":1,"options":["OFF","ON"]},{"n":"D57:D421","v":100,"max":100},{"n":"Hi","v":45,"max":100},{"n":"Lo","v":50,"max":100}]},{"name":"Delay","on":true,"params":[{"n":"Time","v":320,"max":4000,"min":1,"tempo":true},{"n":"F.B","v":22,"max":100},{"n":"Mix","v":18,"max":100},{"n":"Tail","v":1,"max":1,"options":["OFF","ON"]}]},{"name":"Room","on":true,"params":[{"n":"PreD","v":10,"max":100,"min":1},{"n":"Decay","v":12,"max":30,"min":1},{"n":"Mix","v":12,"max":100},{"n":"Tail","v":1,"max":1,"options":["OFF","ON"]}]}],"out":{"master":60,"boost":0,"tone":50}}
 );
+
+/* ── 029–032: CULTO – quatro cenas para worship ─────────────── */
+DEFAULT_PATCHES.push(
+  {id:29,name:'CULTO CLEAN B',cats:['PEDAL','DYNAMICS','AMP','CABINET','REVERB'],out:{master:68,boost:0,tone:50},chain:[
+    {name:'PDL Vol',params:[{n:'VOL',v:100,max:100,pedal:true},{n:'Min',v:0,max:100},{n:'Max',v:100,max:100},{n:'Curve',v:0,max:1,options:['A','B']}]},
+    {name:'Comp',params:[{n:'Sense',v:5,max:10},{n:'ATTCK',v:0,max:1,options:['SLOW','FAST']},{n:'Tone',v:5,max:10},{n:'VOL',v:82,max:100}]},
+    {name:'FD TWNR',params:[{n:'Bass',v:58,min:10,max:100},{n:'MID',v:55,min:10,max:100},{n:'Treble',v:48,min:10,max:100},{n:'BRGHT',v:0,max:1,options:['OFF','ON']},{n:'Gain',v:24,min:10,max:100},{n:'VOL',v:76,min:10,max:100},{n:'DEPTH',v:40,min:10,max:100},{n:'SPEED',v:45,min:10,max:100}]},
+    {name:'FD2x12',params:[{n:'MIC',v:1,max:1,options:['OFF','ON']},{n:'D57:D421',v:45,max:100},{n:'Hi',v:55,max:100},{n:'Lo',v:58,max:100}]},
+    {name:'Room',params:[{n:'PreD',v:10,min:1,max:100},{n:'Decay',v:14,min:1,max:30},{n:'Mix',v:18,max:100},{n:'Tail',v:1,max:1,options:['OFF','ON']}]}
+  ]},
+  {id:30,name:'CULTO CLEAN S',cats:['PEDAL','DYNAMICS','AMP','CABINET','DELAY','REVERB'],out:{master:70,boost:8,tone:50},chain:[
+    {name:'PDL Vol',params:[{n:'VOL',v:100,max:100,pedal:true},{n:'Min',v:0,max:100},{n:'Max',v:100,max:100},{n:'Curve',v:0,max:1,options:['A','B']}]},
+    {name:'Comp',params:[{n:'Sense',v:6,max:10},{n:'ATTCK',v:0,max:1,options:['SLOW','FAST']},{n:'Tone',v:5,max:10},{n:'VOL',v:84,max:100}]},
+    {name:'FD TWNR',params:[{n:'Bass',v:56,min:10,max:100},{n:'MID',v:58,min:10,max:100},{n:'Treble',v:50,min:10,max:100},{n:'BRGHT',v:0,max:1,options:['OFF','ON']},{n:'Gain',v:28,min:10,max:100},{n:'VOL',v:78,min:10,max:100},{n:'DEPTH',v:42,min:10,max:100},{n:'SPEED',v:45,min:10,max:100}]},
+    {name:'FD2x12',params:[{n:'MIC',v:1,max:1,options:['OFF','ON']},{n:'D57:D421',v:48,max:100},{n:'Hi',v:55,max:100},{n:'Lo',v:58,max:100}]},
+    {name:'Delay',params:[{n:'Time',v:480,min:1,max:4000,tempo:true},{n:'F.B',v:20,max:100},{n:'Mix',v:24,max:100},{n:'Tail',v:1,max:1,options:['OFF','ON']}]},
+    {name:'Hall',params:[{n:'PreD',v:20,min:1,max:100},{n:'Decay',v:22,min:1,max:30},{n:'Mix',v:24,max:100},{n:'Tail',v:1,max:1,options:['OFF','ON']}]}
+  ]},
+  {id:31,name:'CULTO DRIVE B',cats:['PEDAL','DYNAMICS','DRIVE','AMP','CABINET','REVERB'],out:{master:66,boost:0,tone:48},chain:[
+    {name:'PDL Vol',params:[{n:'VOL',v:100,max:100,pedal:true},{n:'Min',v:0,max:100},{n:'Max',v:100,max:100},{n:'Curve',v:0,max:1,options:['A','B']}]},
+    {name:'Comp',params:[{n:'Sense',v:5,max:10},{n:'ATTCK',v:0,max:1,options:['SLOW','FAST']},{n:'Tone',v:5,max:10},{n:'VOL',v:80,max:100}]},
+    {name:'TS Drive',params:[{n:'Gain',v:32,max:100},{n:'Boost',v:0,max:1,options:['OFF','ON']},{n:'Tone',v:45,max:100},{n:'VOL',v:78,max:100}]},
+    {name:'FD TWNR',params:[{n:'Bass',v:58,min:10,max:100},{n:'MID',v:58,min:10,max:100},{n:'Treble',v:48,min:10,max:100},{n:'BRGHT',v:0,max:1,options:['OFF','ON']},{n:'Gain',v:42,min:10,max:100},{n:'VOL',v:74,min:10,max:100},{n:'DEPTH',v:35,min:10,max:100},{n:'SPEED',v:42,min:10,max:100}]},
+    {name:'FD2x12',params:[{n:'MIC',v:1,max:1,options:['OFF','ON']},{n:'D57:D421',v:48,max:100},{n:'Hi',v:54,max:100},{n:'Lo',v:60,max:100}]},
+    {name:'Room',params:[{n:'PreD',v:10,min:1,max:100},{n:'Decay',v:15,min:1,max:30},{n:'Mix',v:16,max:100},{n:'Tail',v:1,max:1,options:['OFF','ON']}]}
+  ]},
+  {id:32,name:'CULTO DRIVE S',cats:['PEDAL','DYNAMICS','DRIVE','AMP','CABINET','DELAY','REVERB'],out:{master:68,boost:12,tone:50},chain:[
+    {name:'PDL Vol',params:[{n:'VOL',v:100,max:100,pedal:true},{n:'Min',v:0,max:100},{n:'Max',v:100,max:100},{n:'Curve',v:0,max:1,options:['A','B']}]},
+    {name:'Comp',params:[{n:'Sense',v:6,max:10},{n:'ATTCK',v:0,max:1,options:['SLOW','FAST']},{n:'Tone',v:5,max:10},{n:'VOL',v:82,max:100}]},
+    {name:'TS Drive',params:[{n:'Gain',v:42,max:100},{n:'Boost',v:0,max:1,options:['OFF','ON']},{n:'Tone',v:48,max:100},{n:'VOL',v:80,max:100}]},
+    {name:'FD TWNR',params:[{n:'Bass',v:56,min:10,max:100},{n:'MID',v:64,min:10,max:100},{n:'Treble',v:50,min:10,max:100},{n:'BRGHT',v:0,max:1,options:['OFF','ON']},{n:'Gain',v:48,min:10,max:100},{n:'VOL',v:76,min:10,max:100},{n:'DEPTH',v:38,min:10,max:100},{n:'SPEED',v:44,min:10,max:100}]},
+    {name:'FD2x12',params:[{n:'MIC',v:1,max:1,options:['OFF','ON']},{n:'D57:D421',v:48,max:100},{n:'Hi',v:55,max:100},{n:'Lo',v:58,max:100}]},
+    {name:'Delay',params:[{n:'Time',v:480,min:1,max:4000,tempo:true},{n:'F.B',v:26,max:100},{n:'Mix',v:28,max:100},{n:'Tail',v:1,max:1,options:['OFF','ON']}]},
+    {name:'Hall',params:[{n:'PreD',v:22,min:1,max:100},{n:'Decay',v:24,min:1,max:30},{n:'Mix',v:24,max:100},{n:'Tail',v:1,max:1,options:['OFF','ON']}]}
+  ]}
+);
+
